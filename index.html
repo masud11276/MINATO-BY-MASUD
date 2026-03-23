@@ -1,0 +1,276 @@
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href='https://fonts.googleapis.com/css2?family=Goldman:wght@700&family=Orbitron:wght@900&display=swap' rel='stylesheet'>
+<style>
+/* আগের মতো গাঢ় এবং উজ্জ্বল থিম */
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:'Orbitron',sans-serif;}
+body, html { height: 100%; width: 100%; overflow: hidden; background: #000; }
+
+/* গেম ব্যাকগ্রাউন্ড */
+#game-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 1;
+}
+
+/* মেইন হ্যাক বক্স - আগের সেই RGB বর্ডারসহ */
+#main {
+    width: 200px; 
+    height: 270px; 
+    background: #000;
+    position: fixed; 
+    top: 100px; 
+    left: 20px; 
+    z-index: 9999;
+    display: none; 
+    flex-direction: column; 
+    border: 5px solid;
+    border-image: linear-gradient(45deg, #ff0055, #00f3ff, #ff0055) 1; /* সেই আগের RGB বর্ডার */
+    box-shadow: 0 0 25px rgba(0, 243, 255, 0.6), inset 0 0 15px rgba(0, 243, 255, 0.3);
+    cursor: move;
+}
+
+.header {
+    background: #111;
+    color: #fff; 
+    padding: 8px; 
+    font-family: 'Goldman'; 
+    font-size: 10px; 
+    font-weight: 900;
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    border-bottom: 5px solid #00f3ff; /* মোটা নীল বর্ডার */
+}
+
+.close-btn { color: #ff004c; font-size: 16px; cursor: pointer; font-weight: 900; }
+
+.inner {
+    padding: 10px; 
+    text-align: center; 
+    height: 100%; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between;
+}
+
+.vip-badge {
+    color: #00ffcc; 
+    font-size: 11px; 
+    font-weight: 900;
+    text-shadow: 0 0 10px #00ffcc; 
+    margin-bottom: 5px;
+}
+
+/* সাদা মোটা গ্লাস বক্স */
+.glass-box {
+    background: rgba(255, 255, 255, 0.08); 
+    border: 4px solid #fff; 
+    border-radius: 12px; 
+    padding: 8px; 
+    box-shadow: 0 8px 15px rgba(0,0,0,0.5);
+}
+
+.res-text {
+    font-size: 28px; 
+    font-weight: 900;
+    color: #00f3ff; 
+    text-shadow: 3px 3px 0px #000, 0 0 20px #00f3ff;
+    letter-spacing: 2px;
+}
+
+.data-row {
+    display: flex; 
+    justify-content: space-between; 
+    padding: 4px 0; 
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+.label { color: #ff0055; font-size: 9px; font-weight: 900; }
+.value { color: #fff; font-size: 9px; font-weight: 900; }
+
+/* ৩ডি ব্লু বাটন */
+.btn {
+    width: 100%; 
+    padding: 12px; 
+    border-radius: 10px; 
+    border: none; 
+    font-family: 'Goldman'; 
+    cursor: pointer; 
+    font-weight: 900; 
+    font-size: 11px; 
+    color: #fff; 
+    background: linear-gradient(180deg, #00f3ff, #0055ff);
+    box-shadow: 0 6px 0px #0033aa;
+    transition: 0.1s;
+}
+
+.btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0px #0033aa;
+}
+
+/* ৩ডি রিঅ্যাক্টর আইকন */
+.reactor-container { width: 50px; height: 50px; margin: 5px auto; position: relative; }
+.core {
+    width: 20px; height: 20px; background: #fff; border-radius: 50%; 
+    box-shadow: 0 0 20px #fff, 0 0 30px #ff0055; 
+    margin: 15px auto; animation: pulse 0.6s infinite alternate;
+}
+.ring {
+    position: absolute; width: 100%; height: 100%; 
+    border: 5px solid #00f3ff; border-radius: 50%; 
+    border-top-color: transparent; animation: spin 1s linear infinite;
+}
+
+@keyframes spin { from {transform: rotate(0deg)} to {transform: rotate(360deg)} }
+@keyframes pulse { from {transform: scale(0.8);} to {transform: scale(1.1);} }
+
+/* ড্র্যাগেবল মিনি আইকন */
+#mini {
+    width: 65px; height: 65px; background: #000; 
+    border: 4px solid #00f3ff; border-radius: 50%; 
+    display: none; align-items: center; justify-content: center; 
+    box-shadow: 0 0 20px #00f3ff; cursor: move;
+    position: fixed; top: 20px; left: 20px; z-index: 10000;
+}
+#mini img { width: 90%; height: 90%; border-radius: 50%; }
+
+/* মোটা প্রগ্রেস বার */
+#prog-cont { width: 100%; height: 8px; background: #222; border-radius: 10px; margin-top: 5px; border: 2px solid #444; overflow: hidden; }
+#prog-bar { width: 0%; height: 100%; background: #00f3ff; box-shadow: 0 0 10px #00f3ff; }
+</style>
+</head>
+<body>
+
+<!-- আপনার দেওয়া রেজিস্ট্রেশন লিংকটি ব্যাকগ্রাউন্ড গেম হিসেবে থাকবে -->
+<iframe id="game-bg" src="https://tkclub2.com/#/register?invitationCode=68361226752"></iframe>
+
+<div id='mini' onclick='openM()'>
+    <img src='https://i.postimg.cc/SQHyzFGZ/Picsart-26-02-13-22-33-04-898.png'>
+</div>
+
+<div id='main'>
+    <div class='header' id="dragHeader">
+        <span>MINATO BY MASUD</span>
+        <span class='close-btn' onclick='closeM()'>✖</span>
+    </div>
+    <div class='inner' id='content'></div>
+</div>
+
+<script>
+var state = 'waiting'; 
+var lastMin = -1;
+
+function getP(){
+    var d = new Date();
+    var totalMin = d.getUTCHours() * 60 + d.getUTCMinutes();
+    var dayStr = d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
+    return dayStr + '1000' + (10001 + totalMin); 
+}
+
+function openM(){ 
+    document.getElementById('main').style.display='flex'; 
+    document.getElementById('mini').style.display='none'; 
+    render(); 
+}
+
+function closeM(){ 
+    document.getElementById('main').style.display='none'; 
+    document.getElementById('mini').style.display='flex'; 
+}
+
+// অটো ১ মিনিট আপডেট লজিক
+setInterval(function() {
+    var d = new Date();
+    var curMin = d.getUTCMinutes();
+    var sec = d.getUTCSeconds();
+    
+    var bar = document.getElementById('prog-bar');
+    if(bar) bar.style.width = (sec / 60 * 100) + "%";
+
+    if (curMin !== lastMin && (state === 'result' || state === 'wingo')) {
+        lastMin = curMin;
+        start(); 
+    }
+}, 1000);
+
+function render(){
+    var cont = document.getElementById('content');
+    if(state=='waiting'){
+        cont.innerHTML = '<div class="vip-badge">SYSTEM ACTIVE</div>' +
+            '<div class="glass-box"><p style="color:#fff; font-size:11px; font-weight:900;">READY TO INJECT</p></div>' +
+            '<button class="btn" onclick="activate()">ACTIVATE AI</button>';
+    }
+}
+
+function activate() { state = 'wingo'; start(); }
+
+function start(){
+    state = 'scanning';
+    document.getElementById('content').innerHTML='<div class="vip-badge">SCANNING...</div>' +
+        '<div class="reactor-container"><div class="ring"></div><div class="core"></div></div>' +
+        '<div style="color:#00f3ff; font-size:10px; font-weight:900;">INJECTING DATA...</div>';
+    
+    setTimeout(function(){
+        var n=Math.floor(Math.random()*10); 
+        var sz=(n<=4)?'SMALL':'BIG';
+        showRes(getP(), n, sz);
+    }, 3000); 
+}
+
+function showRes(p, n, sz){
+    state = 'result';
+    document.getElementById('content').innerHTML='<div class="vip-badge">AI SIGNAL</div>' +
+        '<div class="glass-box">' +
+            '<h1 class="res-text">'+sz+' '+n+'</h1>' +
+            '<div class="data-row"><span class="label">PERIOD:</span><span class="value">'+p.slice(-3)+'</span></div>' +
+        '</div>' +
+        '<div id="prog-cont"><div id="prog-bar"></div></div>' +
+        '<div style="color:#fff; font-size:8px; font-weight:900; margin-top:5px;">AUTO-SYNCING NEXT...</div>';
+}
+
+// ড্র্যাগিং লজিক (হাত দিয়ে সরানোর জন্য)
+function makeDraggable(el) {
+    var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+    el.onmousedown = dragMouseDown;
+    el.ontouchstart = dragMouseDown;
+
+    function dragMouseDown(e) {
+        e = e || window.event;
+        pos3 = (e.clientX || (e.touches && e.touches[0].clientX));
+        pos4 = (e.clientY || (e.touches && e.touches[0].clientY));
+        document.onmouseup = closeDragElement;
+        document.ontouchend = closeDragElement;
+        document.onmousemove = elementDrag;
+        document.ontouchmove = elementDrag;
+    }
+
+    function elementDrag(e) {
+        e = e || window.event;
+        var cx = (e.clientX || (e.touches && e.touches[0].clientX));
+        var cy = (e.clientY || (e.touches && e.touches[0].clientY));
+        pos1 = pos3 - cx;
+        pos2 = pos4 - cy;
+        pos3 = cx;
+        pos4 = cy;
+        el.style.top = (el.offsetTop - pos2) + "px";
+        el.style.left = (el.offsetLeft - pos1) + "px";
+    }
+
+    function closeDragElement() {
+        document.onmouseup = null;
+        document.ontouchend = null;
+        document.onmousemove = null;
+        document.ontouchmove = null;
+    }
+}
+
+makeDraggable(document.getElementById("main"));
+makeDraggable(document.getElementById("mini"));
+
+// গেম লোড হওয়ার ৩ সেকেন্ড পর হ্যাক বক্স অটো ওপেন হবে
+window.onload = function() {
+    setTimeout(openM, 3000);
+};
+</script>
+</body>
+</html>
